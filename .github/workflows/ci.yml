@@ -36,13 +36,13 @@ jobs:
         run: python -m pytest
 
   build-and-push:
-    name: Build and Push Container Image
+    name: Build, Push and Update GitOps Manifest
     runs-on: ubuntu-latest
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
@@ -66,12 +66,56 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/complete-devops-platform-api
           tags: |
             type=raw,value=latest
-            type=sha,prefix=
+            type=sha,format=long
 
-      - name: Build and Push Image
+      - name: Build and Push Container Image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Update Kubernetes Image Tag
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("kubernetes/apps/fastapi/deployment.yaml")
+          content = path.read_text()
+
+          pattern = (
+              r"(?m)^(\s*image:\s*"
+              r"ghcr\.io/mohamedgamal546/"
+              r"complete-devops-platform-api:)[^\s]+$"
+          )
+
+          updated, count = re.subn(
+              pattern,
+              lambda match: match.group(1) + os.environ["IMAGE_TAG"],
+              content,
+          )
+
+          if count != 1:
+              raise SystemExit(
+                  f"Expected exactly one image reference, found {count}"
+              )
+
+          path.write_text(updated)
+          PY
+
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git diff --quiet -- kubernetes/apps/fastapi/deployment.yaml; then
+            git add kubernetes/apps/fastapi/deployment.yaml
+            git commit -m "chore(gitops): update image to ${IMAGE_TAG:0:7}"
+            git push origin HEAD:main
+          else
+            echo "Kubernetes image tag is already up to date."
+          fi

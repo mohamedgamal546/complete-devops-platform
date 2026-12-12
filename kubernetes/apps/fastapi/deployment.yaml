@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: fastapi-api
-          image: ghcr.io/mohamedgamal546/complete-devops-platform-api:fac8e28
+          image: ghcr.io/mohamedgamal546/complete-devops-platform-api:189135f55bf0201e4cf272595aa76b7ac0729964
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

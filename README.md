@@ -39,7 +39,7 @@ It does not represent a production multi-node high-availability cluster.
 - [x] Helm installed
 - [x] Metrics Server installed
 - [x] Argo CD installed
-- [ ] Application deployment through GitOps
+- [x] Application deployment through GitOps
 - [ ] CI pipeline
 - [ ] Container security scanning
 - [ ] Monitoring and logging stack

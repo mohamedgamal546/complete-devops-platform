@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fastapi-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mohamedgamal546/complete-devops-platform.git
+    targetRevision: main
+    path: kubernetes/apps/fastapi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

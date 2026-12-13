@@ -4,6 +4,11 @@ A hands-on DevOps project demonstrating an automated CI/CD workflow, container i
 
 The project uses a local Kubernetes lab hosted on VMware Workstation and integrates GitHub Actions, GitHub Container Registry (GHCR), and Argo CD to automate application delivery.
 
+## Architecture
+
+![Kubernetes GitOps & Monitoring Platform](docs/architecture-diagram.png)
+
+
 ---
 
 ## Project Overview
